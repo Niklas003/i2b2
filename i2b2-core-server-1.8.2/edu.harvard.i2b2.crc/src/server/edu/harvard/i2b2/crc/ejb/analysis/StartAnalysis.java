@@ -32,6 +32,7 @@ import edu.harvard.i2b2.crc.datavo.setfinder.query.StatusType.Condition;
 import edu.harvard.i2b2.crc.exec.ExecException;
 import edu.harvard.i2b2.crc.quartz.StartJobHandler;
 import edu.harvard.i2b2.crc.role.AuthrizationHelper;
+import edu.harvard.i2b2.crc.util.AnalysisPropertyUtil;
 import edu.harvard.i2b2.crc.util.I2B2RequestMessageHelper;
 import edu.harvard.i2b2.crc.util.I2B2ResponseMessageHelper;
 import edu.harvard.i2b2.crc.util.QueryProcessorUtil;
@@ -133,15 +134,12 @@ public class StartAnalysis implements StartAnalysisLocal {
 			 * queryExecutor.execute(analysisDefType, timeout);
 			 */
 
-			long timeout = msgHelper.getTimeout();
-		StartJobHandler startJobHandler = new StartJobHandler(
+			long executionTimeout = getAnalysisExecutionTimeout();
+			StartJobHandler startJobHandler = new StartJobHandler(
 					QueryProcessorUtil.getInstance().getQuartzScheduler());
-
-			startJobHandler.startNonQuartzJob(domainId, projectId, userId,
-					queryInstanceId, timeout);
-
-			// Thread.sleep(timeout);
-			waitForProcess(timeout, queryInstanceId);
+			startJobHandler.scheduleAnalysisJob(domainId, projectId, userId,
+					queryInstanceId, executionTimeout);
+			statusName = StatusEnum.QUEUED.toString();
 			
 		} catch (ExecException execEx) {
 			if (execEx.getExitStatus().equals(ExecException.TIMEOUT_STATUS)) {
@@ -168,8 +166,19 @@ public class StartAnalysis implements StartAnalysisLocal {
 			statusMessage = edu.harvard.i2b2.common.exception.StackTraceUtil
 					.getStackTrace(e);
 		} catch (SchedulerException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			statusName = StatusEnum.ERROR.toString();
+			statusMessage = edu.harvard.i2b2.common.exception.StackTraceUtil
+					.getStackTrace(e);
+			try {
+				queryInstance.updateInstanceStatus(queryInstanceId, statusName,
+						statusMessage);
+				queryInstance.updateResultInstanceStatusByInstanceId(queryInstanceId,
+						statusName, 0, statusMessage);
+			} catch (I2B2DAOException updateFailure) {
+				e.addSuppressed(updateFailure);
+				statusMessage = edu.harvard.i2b2.common.exception.StackTraceUtil
+						.getStackTrace(e);
+			}
 		} finally {
 			// just update query instance status, result instance status will be
 			// updated by queryexecutor
@@ -195,6 +204,24 @@ public class StartAnalysis implements StartAnalysisLocal {
 			throw new I2B2Exception("Error " + e.getMessage() + "] ", e);
 		}
 		return masterInstanceResultResponseType;
+	}
+
+	private long getAnalysisExecutionTimeout() throws I2B2Exception {
+		String timeoutValue = QueryProcessorUtil.getInstance().getCRCPropertyValue(
+				AnalysisPropertyUtil.LARGE_QUEUE_TIMEOUT);
+		if (timeoutValue == null || timeoutValue.trim().isEmpty()) {
+			throw new I2B2Exception("Missing CRC large analysis timeout configuration");
+		}
+		try {
+			long timeout = Long.parseLong(timeoutValue.trim());
+			if (timeout <= 0) {
+				throw new NumberFormatException("timeout must be positive");
+			}
+			return timeout;
+		} catch (NumberFormatException e) {
+			throw new I2B2Exception("Invalid CRC large analysis timeout: "
+					+ timeoutValue, e);
+		}
 	}
 
 	private void waitForProcess(long timeout, String instanceId) {

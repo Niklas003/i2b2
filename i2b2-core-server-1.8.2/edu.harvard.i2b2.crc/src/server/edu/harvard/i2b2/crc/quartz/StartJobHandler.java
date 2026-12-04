@@ -1,12 +1,12 @@
 package edu.harvard.i2b2.crc.quartz;
 
-import java.util.Date;
-
+import org.quartz.JobBuilder;
 import org.quartz.JobDataMap;
 import org.quartz.JobDetail;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
-import org.quartz.SimpleTrigger;
+import org.quartz.Trigger;
+import org.quartz.TriggerBuilder;
 
 public class StartJobHandler {
 
@@ -28,6 +28,36 @@ public class StartJobHandler {
 		jobDataMap.put(JobParamName.TIMEOUT, timeout);
 		FirstJob generalJob = new FirstJob();
 		generalJob.executeNonQuartzJob(jobDataMap);
+	}
+
+	public void scheduleAnalysisJob(String domainId, String projectId,
+			String userId, String instanceId, long timeout)
+			throws SchedulerException {
+		if (sch == null) {
+			throw new SchedulerException("CRC Quartz scheduler is unavailable");
+		}
+
+		JobDataMap jobDataMap = new JobDataMap();
+		jobDataMap.put(JobParamName.DOMAIN_ID, domainId);
+		jobDataMap.put(JobParamName.PROJECT_ID, projectId);
+		jobDataMap.put(JobParamName.USER_ID, userId);
+		jobDataMap.put(JobParamName.INSTANCE_ID, instanceId);
+		jobDataMap.put(JobParamName.TIMEOUT, timeout);
+
+		JobDetail job = JobBuilder.newJob(FirstJob.class)
+				.withIdentity(instanceId, projectId)
+				.usingJobData(jobDataMap)
+				.build();
+		Trigger trigger = TriggerBuilder.newTrigger()
+				.withIdentity(instanceId, projectId)
+				.forJob(job)
+				.startNow()
+				.build();
+
+		if (!sch.isStarted()) {
+			sch.start();
+		}
+		sch.scheduleJob(job, trigger);
 	}
 /*
 	public void startJob(String domainId, String projectId, String userId,

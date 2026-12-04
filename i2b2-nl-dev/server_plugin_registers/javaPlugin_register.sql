@@ -7,7 +7,7 @@ INSERT INTO i2b2demodata.qt_analysis_plugin (
 )
 SELECT
     9003, 'JAVA_TEST', 'Test Java Analysis Script', '1.0',
-    '/usr/bin/java --class-path ../edu.harvard.i2b2.server-common/lib/jdbc/postgresql-42.7.8.jar testJava.java',
+    '/bin/sh runJavaTest.sh',
     '/opt/jboss/wildfly/i2b2-core-server/analysis-scripts',
     'N', 'A', 'admin', 'Demo', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 WHERE NOT EXISTS (
@@ -20,7 +20,7 @@ WHERE NOT EXISTS (
 UPDATE i2b2demodata.qt_analysis_plugin
 SET plugin_id = 9003,
     description = 'Test Java Analysis Script',
-    command_line = '/usr/bin/java --class-path ../edu.harvard.i2b2.server-common/lib/jdbc/postgresql-42.7.8.jar testJava.java',
+    command_line = '/bin/sh runJavaTest.sh',
     working_folder = '/opt/jboss/wildfly/i2b2-core-server/analysis-scripts',
     commandoption_cd = 'N',
     status_cd = 'A',
