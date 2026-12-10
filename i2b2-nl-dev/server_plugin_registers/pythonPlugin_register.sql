@@ -1,3 +1,5 @@
+BEGIN;
+
 INSERT INTO i2b2demodata.qt_analysis_plugin (
     plugin_id,
     plugin_name,
@@ -50,12 +52,14 @@ INSERT INTO i2b2demodata.qt_privilege (
 )
 SELECT
     '9002',
-    '@',
+    'PYTHON_DOUBLE',
     'DATA_AGG',
     'USER'
 WHERE NOT EXISTS (
     SELECT 1
     FROM i2b2demodata.qt_privilege
     WHERE plugin_id = '9002'
-      AND protection_label_cd = '@'
+      AND protection_label_cd = 'PYTHON_DOUBLE'
 );
+
+COMMIT;

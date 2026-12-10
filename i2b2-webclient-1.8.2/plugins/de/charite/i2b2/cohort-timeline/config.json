@@ -1,0 +1,11 @@
+{
+  "maxCohorts": 3,
+  "maxConcepts": 5,
+  "maxBuckets": 60,
+  "maxQueries": 120,
+  "concurrency": 3,
+  "pollIntervalMs": 1500,
+  "maxPollAttempts": 60,
+  "longRunHintQueries": 20,
+  "smallCounts": 0
+}

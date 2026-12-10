@@ -1,0 +1,12 @@
+{
+  "title": "Cohort Coverage Explorer",
+  "description": "Zeigt für Patientengruppen, wie viele ihrer Patienten bestimmte Konzepte je Zeitfenster aufweisen.",
+  "category": [],
+  "icons": { "size32x32": "icon.svg" },
+  "assetDir": "assets",
+  "plugin_version": "2.0",
+  "i2b2_version": "1.7.12a",
+  "base": "index.html",
+  "sandbox": true,
+  "roles": ["DATA_DEID", "DATA_PROT"]
+}

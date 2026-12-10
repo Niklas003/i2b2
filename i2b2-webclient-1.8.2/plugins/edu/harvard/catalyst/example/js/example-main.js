@@ -110,14 +110,14 @@ function startPythonAnalisys() {
 
 function startJavaAnalisys() {
     const statusElement = ensureJavaAnalysisStatusElement();
-    setJavaAnalysisStatus(statusElement, "JAVA_TEST wird gestartet...");
 
     let analysisDefinition =
         '<analysis_definition>' +
         '<analysis_plugin_name>JAVA_TEST</analysis_plugin_name>' +
         '<version>1.0</version>' +
         '<crc_analysis_input_param>' +
-        '<param column="value" type="int">21</param>' +
+        '<param column="value" type="int">21</param>' +                 //das hier kann man ja auch easy iterativ ertsellen lassen
+        '<param column="secondValue" type="int">55</param>' +
         '</crc_analysis_input_param>' +
         '<crc_analysis_result_list>' +
         '<result_output name="XML" full_name="XML" priority_index="1"/>' +
@@ -149,11 +149,10 @@ function startJavaAnalisys() {
             throw new Error("Missing doubled_value for JAVA_TEST result " + resultId);
         }
 
-        setJavaAnalysisStatus(statusElement, "JAVA_TEST abgeschlossen: " + value.textContent);
         console.log("JAVA_TEST doubled_value:", value.textContent);
+        showJavaAnalysisStatus(result, " - Ergebnis: " + value.textContent);
     }).catch(function(error) {
-        setJavaAnalysisStatus(statusElement, "JAVA_TEST fehlgeschlagen: " + error.message);
-        console.error("JAVA_TEST failed:", error);
+       console.error("JAVA_TEST failed:", error);
     });
 }
 
@@ -242,7 +241,7 @@ async function pollJavaAnalysis(queryInstanceId, resultInstanceId, statusElement
                 + (state.message ? ": " + state.message : ""));
         }
         await new Promise(function(resolve) {
-            window.setTimeout(resolve, 1000);
+            window.setTimeout(resolve, 2000);
         });
     }
 }

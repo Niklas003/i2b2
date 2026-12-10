@@ -60,7 +60,7 @@ public class PriviledgeSpringDao extends CRCDAO implements IPriviledgeDao {
 				+ "qt_privilege where plugin_id = ?";
 		List<QtPriviledge> priviledgeRow = jdbcTemplate.query(
         lookupSql,
-        new Object[] { Integer.valueOf(pluginId) },
+        new Object[] { Integer.valueOf(pluginId) },	// The id is stored as an integer in the DB
         priviledgeMapper);
 		return priviledgeRow;
 	}

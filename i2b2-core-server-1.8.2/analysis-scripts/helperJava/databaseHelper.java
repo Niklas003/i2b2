@@ -45,9 +45,10 @@ class DatabaseHelper {
     public static void publishProgress(Connection db, int resultId, int percent, String currentValue)
             throws SQLException {
         // This connection uses JDBC's default auto-commit.
+        //At the message propertie we build a JSON object. That means we can easily extdend it and give it customized data
         try (var statement = db.prepareStatement("""
                 UPDATE qt_query_result_instance
-                SET message = json_build_object('percent', ?, 'current', ?)::text,
+                SET message = json_build_object('percent', ?, 'current', ?)::text,  
                     status_type_id = (SELECT status_type_id FROM qt_query_status_type
                                       WHERE name = 'PROCESSING')
                 WHERE result_instance_id = ?

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+ <head>
+  <meta charset="utf-8">
+  <title>
+   Cohort Coverage Explorer
+  </title>
+  <script src="js/i2b2-loader.js" type="text/javascript">
+  </script>
+  <script src="js/echarts.min.js" type="text/javascript">
+  </script>
+  <script src="js/cohort-timeline-main.js" type="text/javascript">
+  </script>
+  <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
+  <link href="css/cohort-timeline-main.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col">
+     <h3>
+      <img src="assets/icon.svg" alt="">
+      Cohort Coverage Explorer
+     </h3>
+     <nav class="stepper" aria-label="Schritte">
+      <button type="button" data-step="selection"><span class="step-num">1</span>Spezifikation</button>
+      <button type="button" data-step="visualization"><span class="step-num">2</span>Visualisierung</button>
+      <button type="button" data-step="report"><span class="step-num">3</span>Bericht</button>
+     </nav>
+    </div>
+   </div>
+
+   <section id="step-selection">
+    <p class="intro">
+     Ziehen Sie Abfragen aus der Abfrageliste und Konzepte aus der Ontologie in die Felder unten.
+     Als Kohorte dient die Patientengruppe der Abfrage, die Abfrage muss dafür mit dem Ergebnistyp "Patientengruppe" ausgeführt worden sein.
+     Gezählt wird je Zeitfenster, wie viele Patienten der Kohorte das Konzept in diesem Zeitfenster aufweisen.
+     Die Kohorte selbst ist zeitunabhängig: Patienten zählen in jedem Zeitfenster zur Kohorte, auch vor ihrem Einschluss.
+    </p>
+    <fieldset id="selection-fieldset">
+     <div class="row">
+      <div class="col-lg-6">
+       <label class="dropLabel" for="cohort-drop">Kohorten (Patientengruppen) <span id="cohort-limit"></span></label>
+       <div aria-label="Ziel zum Ablegen von Abfragen oder Patientengruppen" class="drop-target" id="cohort-drop">
+        <div class="drop-placeholder" id="cohort-drop-ph">
+         Abfrage(n) oder Patientengruppe(n) hier ablegen
+        </div>
+        <div class="chip-list" id="cohort-chips">
+        </div>
+       </div>
+      </div>
+      <div class="col-lg-6">
+       <label class="dropLabel" for="concept-drop">Konzepte <span id="concept-limit"></span></label>
+       <div aria-label="Ziel zum Ablegen von Konzepten" class="drop-target" id="concept-drop">
+        <div class="drop-placeholder" id="concept-drop-ph">
+         Konzept(e) hier ablegen
+        </div>
+        <div class="chip-list" id="concept-chips">
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="row controls-row">
+      <div class="col-auto">
+       <label for="combineMode">Konzepte</label>
+       <select class="form-select" id="combineMode">
+        <option value="separate">Getrennt auswerten</option>
+        <option value="or">Kombiniert (ODER)</option>
+        <option value="and">Kombiniert (UND)</option>
+       </select>
+      </div>
+      <div class="col-auto">
+       <label for="granularity">Zeitraster</label>
+       <select class="form-select" id="granularity">
+        <option value="year">Jahr</option>
+        <option value="quarter">Quartal</option>
+        <option value="month">Monat</option>
+       </select>
+      </div>
+      <div class="col-auto">
+       <label for="startYear">Von Jahr</label>
+       <input class="form-control" id="startYear" type="number">
+      </div>
+      <div class="col-auto">
+       <label for="endYear">Bis Jahr</label>
+       <input class="form-control" id="endYear" type="number">
+      </div>
+     </div>
+    </fieldset>
+
+    <div class="run-panel" id="run-row">
+     <button class="btn btn-success w-100" disabled="disabled" id="runBtn">
+      Berechnen
+     </button>
+     <div class="run-info">
+      <span id="queryCount"></span>
+      <span class="long-run-hint d-none" id="longRunHint"></span>
+     </div>
+    </div>
+
+    <div class="progress-panel d-none" id="progress-panel">
+     <div class="progress" role="progressbar" aria-label="Fortschritt der Berechnung" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+      <div class="progress-bar progress-bar-striped progress-bar-animated" id="progress-bar" style="width: 0%"></div>
+     </div>
+     <div class="progress-info">
+      <span id="progress-text"></span>
+      <span id="progress-eta"></span>
+     </div>
+     <div class="long-run-hint d-none" id="progressHint"></div>
+     <button class="btn btn-danger w-100" id="cancelBtn">Abbrechen</button>
+    </div>
+   </section>
+
+   <section class="d-none" id="step-results">
+    <div class="results-header">
+     <div id="run-summary"></div>
+    </div>
+    <div class="row controls-row">
+     <div class="col-auto chart-only">
+      <label for="chartType">Diagramm</label>
+      <select class="form-select" id="chartType">
+       <option value="line">Linien</option>
+       <option value="bar">Balken</option>
+      </select>
+     </div>
+     <div class="col-auto">
+      <label for="measure">Bezugsgröße</label>
+      <select class="form-select" id="measure">
+       <option value="count">Anzahl Patienten</option>
+       <option value="percent">% der Kohorte</option>
+       <option value="permille">Je 1.000 Kohortenpatienten</option>
+      </select>
+     </div>
+     <div class="col-auto chart-only">
+      <label for="axisScale">Skala</label>
+      <select class="form-select" id="axisScale">
+       <option value="linear">Linear</option>
+       <option value="log">Logarithmisch</option>
+      </select>
+     </div>
+    </div>
+    <div id="view-visualization">
+     <div id="chartNote"></div>
+     <div id="charts"></div>
+     <button class="btn btn-primary w-100" data-goto="report">Bericht anzeigen</button>
+    </div>
+    <div id="view-report">
+     <div class="table-header">
+      <h5>Tabellen <span class="table-range" id="table-range"></span></h5>
+      <div class="export-buttons">
+       <button class="btn btn-sm btn-outline-secondary" id="exportCsvBtn" title="Tabellen als CSV exportieren">CSV exportieren</button>
+       <button class="btn btn-sm btn-outline-secondary" id="printReportBtn" title="Spezifikation, Diagramme und Tabellen drucken oder als PDF speichern">PDF exportieren</button>
+      </div>
+     </div>
+     <div id="tables"></div>
+     <button class="btn btn-primary w-100 mt-3" data-goto="selection">Spezifikation ändern</button>
+    </div>
+   </section>
+
+   <div class="row">
+    <div class="col">
+     <div id="statusArea">
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="print-report"></div>
+ </body>
+</html>

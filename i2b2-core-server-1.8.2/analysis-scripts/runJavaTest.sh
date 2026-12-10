@@ -8,6 +8,7 @@ trap 'rm -rf "$classes_dir"' EXIT
 /usr/bin/javac -cp "$jdbc_driver" -d "$classes_dir" \
     testJava.java \
     helperJava/databaseHelper.java \
+    helperJava/xmlHelper.java \
     helperJava/environementHelper.java
 
 /usr/bin/java -cp "$classes_dir:$jdbc_driver" TestJava "$@"
